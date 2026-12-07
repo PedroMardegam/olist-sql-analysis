@@ -1,0 +1,24 @@
+# Dados brutos do Olist (o link do Kaggle está no README)
+dados/
+data/
+*.csv
+archive.zip
+*.zip
+
+# Backups e arquivos de banco do SQL Server
+*.bak
+*.mdf
+*.ldf
+*.ndf
+
+# Arquivos locais do SSMS / Visual Studio
+*.ssmssln
+*.suo
+*.user
+.vs/
+
+# Sistema operacional e editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
