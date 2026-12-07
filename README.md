@@ -29,7 +29,7 @@ Usei o [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/dat
 
 ## Modelo de dados
 
-![Diagrama do modelo](diagrama.png)
+![Diagrama do modelo](diagrama_olist.png)
 
 `orders` é a tabela central: liga clientes, itens, pagamentos e avaliações. `order_items` conecta pedidos a produtos e vendedores. `geolocation` e `product_category_name_translation` ficam sem chave estrangeira: a primeira tem vários registros por CEP, e a segunda não cobre todas as categorias de `products`.
 
