@@ -1,1 +1,97 @@
-# An-lise-de-E-commerce-com-SQL-Server-Olist-
+# Olist SQL Analysis 🛒
+
+Análise de e-commerce em T-SQL (SQL Server) com dados reais de um marketplace brasileiro.
+
+Montei este projeto para treinar SQL em cima de um modelo relacional de verdade, com várias tabelas, dados imperfeitos e perguntas de negócio para responder. Estou vindo de suporte técnico e de Engenharia de Software, e quero fazer a transição para a área de dados, então este repositório é também o registro de como eu aprendo.
+
+## O que eu quero descobrir
+
+1. Quais categorias de produto trazem mais receita?
+2. Em quais estados as entregas mais atrasam?
+3. Atraso na entrega derruba a nota que o cliente dá?
+4. Quais vendedores concentram a maior parte das vendas?
+
+## De onde vêm os dados
+
+Usei o [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), do Kaggle: cerca de 100 mil pedidos feitos entre 2016 e 2018, todos anonimizados. São 9 tabelas que se relacionam entre si, então quase toda pergunta exige juntar mais de uma.
+
+| Tabela | O que guarda | Linhas |
+|---|---|---|
+| orders | Pedidos e datas de cada etapa | 99.441 |
+| order_items | Itens de cada pedido, preço e frete | 112.650 |
+| order_payments | Forma e valor do pagamento | 103.886 |
+| order_reviews | Notas e comentários | 99.224 |
+| customers | Cidade e estado do cliente | 99.441 |
+| sellers | Cidade e estado do vendedor | 3.095 |
+| products | Categoria, peso e dimensões | 32.951 |
+| product_category_name_translation | Tradução das categorias (PT para EN) | 71 |
+| geolocation | Coordenadas por prefixo de CEP | [preencher] |
+
+## Modelo de dados
+
+![Diagrama do modelo](diagrama.png)
+
+`orders` é a tabela central: liga clientes, itens, pagamentos e avaliações. `order_items` conecta pedidos a produtos e vendedores. `geolocation` e `product_category_name_translation` ficam sem chave estrangeira: a primeira tem vários registros por CEP, e a segunda não cobre todas as categorias de `products`.
+
+Os nomes `product_name_lenght` e `product_description_lenght` estão com a grafia errada no dataset original, e mantive como vieram.
+
+## Ferramentas
+
+SQL Server (edição Developer), SSMS e T-SQL. O dashboard vai ser feito em [Power BI / Looker Studio].
+
+## Como foi a importação (e onde tropecei)
+
+Importei os 9 CSVs com o assistente *Import Flat File* do SSMS. Os testes de contagem e de integridade passaram, mas a importação teve três problemas que esses testes não mostravam.
+
+**1. Preços 100 vezes maiores.** Ao olhar uma amostra de `order_items`, vi um preço de `5890` onde o original é `58.90`. O assistente converteu `price`, `freight_value` e `payment_value` para `float` e, por causa da configuração regional do Windows em português, tratou o ponto como separador de milhar e o removeu. Contagem de linhas e testes de integridade não pegam esse tipo de erro, porque os registros estão todos lá, só com o valor errado.
+
+Como corrigi: apaguei as duas tabelas, reimportei essas colunas como texto e passei a converter de forma explícita nas consultas, com `TRY_CAST(... AS decimal(10,2))`. Para validar, comparei com o dataset original: preço médio de 120,65 e máximo de 6.735,00 em `order_items`.
+
+**2. Cabeçalho não reconhecido.** Em `product_category_name_translation`, o assistente tratou a primeira linha do CSV como dado e nomeou as colunas como `column1` e `column2`. Percebi quando uma consulta falhou com "Invalid column name". Corrigi renomeando as colunas com `sp_rename` e apagando a linha de cabeçalho que tinha entrado como registro. A tabela ficou com 71 linhas, como no arquivo original.
+
+**3. Latitude vazia na geolocalização.** A primeira importação de `geolocation` falhou porque algumas linhas vinham sem latitude e a coluna não aceitava nulos. Reimportei permitindo nulos.
+
+Aprendizado: conferir só se "os dados chegaram" não basta. É preciso olhar se os valores fazem sentido e se as colunas têm o nome e o tipo esperados.
+
+## Modelagem: chaves e relacionamentos
+
+Antes de criar cada chave primária, testei se a coluna (ou combinação) era mesmo única e sem nulos. Depois procurei registros órfãos nas 6 relações (nenhum) e só então criei as chaves estrangeiras.
+
+| Tabela | Chave primária |
+|---|---|
+| customers | `customer_id` |
+| orders | `order_id` |
+| order_items | `order_id` + `order_item_id` |
+| order_payments | `order_id` + `payment_sequential` |
+| order_reviews | `review_id` + `order_id` |
+| products | `product_id` |
+| sellers | `seller_id` |
+| product_category_name_translation | `product_category_name` |
+
+Chaves estrangeiras: `orders` para `customers`; `order_items` para `orders`, `products` e `sellers`; `order_payments` para `orders`; `order_reviews` para `orders`.
+
+## O que os dados mostraram até agora
+
+- **Cliente tem dois IDs com papéis diferentes.** `customer_id` é único por pedido (99.441), enquanto `customer_unique_id` identifica a pessoa (96.096). Para perguntas sobre clientes recorrentes, uso o segundo.
+- **`review_id` sozinho não é único.** São 98.410 valores distintos para 99.224 linhas, então a chave de `order_reviews` precisa ser composta.
+- **775 pedidos não têm itens.** Dos 99.441 pedidos, só 98.666 aparecem em `order_items`. Investiguei os 775: 603 estão como `unavailable` e 164 como `canceled`, o que explica a ausência de itens. Restam 8 casos (5 `created`, 2 `invoiced`, 1 `shipped`) que parecem inconsistências do dado original, e os mantive sem alteração. Nas análises de receita, filtro pelo status do pedido para não contar vendas que não aconteceram.
+- **Duas categorias sem tradução.** `pc_gamer` e `portateis_cozinha_e_preparadores_de_alimentos` existem em `products`, mas não na tabela de tradução. Por isso não criei a chave estrangeira entre as duas tabelas e uso `LEFT JOIN` com `COALESCE` nas análises por categoria.
+
+## Outras decisões
+
+- **Datas e IDs entram como texto** na carga, para a importação não falhar por um formato inesperado. As datas serão convertidas na etapa de limpeza, e os IDs ficam como texto mesmo, porque no Olist são códigos alfanuméricos.
+- **CEP como texto**, para não perder o zero à esquerda e conseguir juntar `customers` com `geolocation`.
+- **Valores monetários como texto** na tabela e convertidos para `decimal(10,2)` nas consultas, pelo problema descrito acima.
+
+## O que ainda está pendente
+
+- Verificar as colunas de latitude e longitude da `geolocation`. A importação gerou um aviso de células descartadas e elas podem ter o mesmo problema dos preços. Não são usadas nas perguntas acima, então ficam para depois.
+
+## Próximos passos
+
+- [x] Importar e validar as 9 tabelas
+- [x] Definir chaves primárias e estrangeiras
+- [ ] Converter datas e valores para os tipos corretos
+- [ ] Escrever as consultas das 4 perguntas
+- [ ] Montar o dashboard
+- [ ] Registrar os insights e o que eu recomendaria ao negócio
