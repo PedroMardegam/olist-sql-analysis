@@ -89,6 +89,22 @@ Chaves estrangeiras: `orders` para `customers`; `order_items` para `orders`, `pr
 
 - Verificar as colunas de latitude e longitude da `geolocation`. A importação gerou um aviso de células descartadas e elas podem ter o mesmo problema dos preços. Não são usadas nas perguntas acima, então ficam para depois.
 
+
+## Resultados
+
+### 1. Quais categorias geram mais receita?
+
+Considerei só pedidos `delivered` e só o valor dos produtos (sem frete). `health_beauty` lidera com R$ 1,23 milhão (9,3% da receita), seguida de `watches_gifts` (8,8%) e `bed_bath_table` (7,7%). As 5 maiores categorias respondem por cerca de 40% da receita, e as 10 maiores por cerca de 62%. Na outra ponta, as 28 categorias de menor receita somam cerca de 1,5%.
+
+Receita e volume contam histórias diferentes: `bed_bath_table` é a que mais vende em quantidade (10.953 itens), mas está em 3º em receita, porque o ticket médio é baixo (R$ 93). `watches_gifts` é a 2ª com bem menos itens (5.859) e ticket de R$ 199. `computers` vende só 199 itens, com ticket perto de R$ 1.100.
+
+O ticket médio separa dois perfis: categorias de ticket alto e pouco volume, como `home_appliances_2` (R$ 467), `musical_instruments` (R$ 283) e `small_appliances` (R$ 278), e categorias de ticket baixo, como `electronics` (R$ 57) e `telephony` (R$ 70), que dependem de volume para render. Olhar só a receita esconde essa diferença. Nas últimas posições, com 2 a 14 itens vendidos, o ticket médio varia demais para sustentar uma conclusão.
+
+Os produtos sem categoria somam R$ 170,7 mil (1,3% da receita) e aparecem como `sem_categoria`. As duas categorias sem tradução (`pc_gamer` e `portateis_cozinha_e_preparadores_de_alimentos`) aparecem com o nome em português e somam R$ 5,2 mil (0,04%), então o tratamento escolhido para elas praticamente não altera o resultado.
+
+Consulta: [`queries/01_receita_por_categoria.sql`](queries/01_receita_por_categoria.sql)
+
+
 ## Próximos passos
 
 - [x] Importar e validar as 9 tabelas
