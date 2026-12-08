@@ -134,3 +134,28 @@ LEFT JOIN product_category_name_translation t
 WHERE t.product_category_name IS NULL
   AND p.product_category_name IS NOT NULL;
 GO
+
+
+/* 9) Textos vazios nas colunas de data
+      TRY_CAST('' AS datetime2) devolve 1900-01-01 em vez de NULL, então um
+      campo vazio gravado como texto passaria despercebido nos blocos
+      anteriores. Esperado: 0 nas três. */
+SELECT
+    SUM(CASE WHEN LTRIM(RTRIM(order_approved_at)) = '' THEN 1 ELSE 0 END) AS aprovado_vazio,
+    SUM(CASE WHEN LTRIM(RTRIM(order_delivered_carrier_date)) = '' THEN 1 ELSE 0 END) AS postagem_vazia,
+    SUM(CASE WHEN LTRIM(RTRIM(order_delivered_customer_date)) = '' THEN 1 ELSE 0 END) AS entrega_vazia
+FROM orders;
+GO
+
+   
+/* 10) Datas de entrega ausentes por status
+       Os nulos devem concentrar-se em pedidos que não chegaram ao fim do fluxo.
+       Anomalias encontradas: 8 'delivered' sem data de entrega e
+       6 'canceled' com data de entrega. */
+SELECT order_status,
+       COUNT(*) AS pedidos,
+       SUM(CASE WHEN order_delivered_customer_date IS NULL THEN 1 ELSE 0 END) AS sem_data_entrega
+FROM orders
+GROUP BY order_status
+ORDER BY pedidos DESC;
+GO
