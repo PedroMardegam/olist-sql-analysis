@@ -1,3 +1,18 @@
+/*
+Script 02: views com os tipos corretos (Olist, SQL Server)
+
+Rode depois do script 01. Datas e valores monetários foram importados como
+texto (veja o README). As views convertem com TRY_CAST, que devolve NULL
+quando o valor não converte, em vez de dar erro. Conferi antes que nenhum
+valor falha na conversão (0 inválidos em 12 colunas), então nada se perde
+e as tabelas originais continuam intactas.
+
+Decisão: categorias sem tradução ficam com o nome em português (COALESCE),
+e produtos sem categoria viram 'sem_categoria'.
+
+As consultas de análise (pasta queries/) leem estas views, e não as tabelas.
+*/
+
 USE Olist;
 GO
 
