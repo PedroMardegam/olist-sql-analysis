@@ -76,6 +76,8 @@ Chaves estrangeiras: `orders` para `customers`; `order_items` para `orders`, `pr
 - **`review_id` sozinho não é único.** São 98.410 valores distintos para 99.224 linhas, então a chave de `order_reviews` precisa ser composta.
 - **775 pedidos não têm itens.** Dos 99.441 pedidos, só 98.666 aparecem em `order_items`. Investiguei os 775: 603 estão como `unavailable` e 164 como `canceled`, o que explica a ausência de itens. Restam 8 casos (5 `created`, 2 `invoiced`, 1 `shipped`) que parecem inconsistências do dado original, e os mantive sem alteração. Nas análises de receita, filtro pelo status do pedido para não contar vendas que não aconteceram.
 - **Duas categorias sem tradução.** `pc_gamer` e `portateis_cozinha_e_preparadores_de_alimentos` existem em `products`, mas não na tabela de tradução. Por isso não criei a chave estrangeira entre as duas tabelas e uso `LEFT JOIN` com `COALESCE` nas análises por categoria.
+- **Datas e valores sem erro de conversão.** Mantive as colunas de data e de valor como texto na carga e medi o que não converte antes de qualquer transformação: com `TRY_CAST`, 0 valores inválidos nas 12 colunas conferidas, e 0 textos vazios disfarçados nas colunas de data de `orders`. Os nulos que existem são esperados: 160 pedidos sem data de aprovação, 1.783 sem data de postagem e 2.965 sem data de entrega.
+- **Datas ausentes e status.** Cruzei as datas de entrega ausentes com o status do pedido: os 2.965 nulos concentram-se em pedidos que não chegaram ao fim do fluxo (`shipped`, `canceled`, `unavailable`, `invoiced`, `processing`, `created` e `approved`). Encontrei duas anomalias pequenas: 8 pedidos `delivered` sem data de entrega e 6 `canceled` com data de entrega. Na análise de atrasos considero apenas pedidos `delivered` com data de entrega preenchida (96.470 pedidos).
 
 ## Outras decisões
 
@@ -91,7 +93,5 @@ Chaves estrangeiras: `orders` para `customers`; `order_items` para `orders`, `pr
 
 - [x] Importar e validar as 9 tabelas
 - [x] Definir chaves primárias e estrangeiras
+- [x] Validar datas e valores (0 inválidos, nulos explicados)
 - [ ] Converter datas e valores para os tipos corretos
-- [ ] Escrever as consultas das 4 perguntas
-- [ ] Montar o dashboard
-- [ ] Registrar os insights e o que eu recomendaria ao negócio
