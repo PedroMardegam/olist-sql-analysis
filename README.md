@@ -116,6 +116,19 @@ Os 9 estados do Nordeste ficam acima da média: `AL` lidera com 21,41%, seguido 
 Consulta: [`queries/02_atraso_por_estado.sql`](queries/02_atraso_por_estado.sql)
 
 
+### 3. Atraso na entrega derruba a nota que o cliente dá?
+
+Usei a mesma definição de atraso da pergunta 2 e considerei os pedidos `delivered` com as duas datas e pelo menos uma avaliação (95.824 pedidos). Como 547 pedidos têm mais de uma avaliação, tirei a média das notas por pedido antes de comparar.
+
+Pedidos atrasados recebem notas bem menores: nota média de 2,27 contra 4,29 nos pedidos no prazo, uma diferença de 2 pontos. E 62,4% dos pedidos atrasados ficam com nota média de até 2, contra 9,2% dos entregues no prazo, cerca de 7 vezes mais.
+
+O estrago começa no primeiro dia: de 1 a 3 dias de atraso, a nota média já cai para 3,29 (1 ponto a menos). Em 4 a 7 dias ela vai a 2,11, e acima de 7 dias a 1,70. Esse último grupo tem 2.781 pedidos, 44% de todos os atrasados.
+
+Isso mostra que pedidos atrasados têm nota menor, mas não prova que o atraso é a causa: um pedido atrasado pode ter outros problemas junto.
+
+Consulta: [`queries/03_atraso_vs_avaliacao.sql`](queries/03_atraso_vs_avaliacao.sql)
+
+
 ## Próximos passos
 
 - [x] Importar e validar as 9 tabelas
