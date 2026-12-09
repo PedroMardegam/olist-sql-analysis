@@ -105,6 +105,17 @@ Os produtos sem categoria somam R$ 170,7 mil (1,3% da receita) e aparecem como `
 Consulta: [`queries/01_receita_por_categoria.sql`](queries/01_receita_por_categoria.sql)
 
 
+### 2. Em quais estados as entregas mais atrasam?
+
+Defini atraso como entrega em dia posterior ao dia estimado (comparando só a data) e considerei os pedidos `delivered` com data de entrega preenchida (96.470 pedidos), agrupados pelo estado do cliente. A taxa nacional é de 6,77% (6.534 pedidos).
+
+Os 9 estados do Nordeste ficam acima da média: `AL` lidera com 21,41%, seguido de `MA` (17,43%), `SE` (15,22%), `PI` (13,87%) e `CE` (13,76%). `RJ` chama atenção pelo peso: 12,11% de atraso em 12.350 pedidos, quase o dobro da média, e junto com `SP` responde por metade de todos os atrasos do país (3.315 de 6.534), porque os dois concentram o volume.
+
+`SP` tem taxa abaixo da média (4,49%) apesar de reunir 42% dos pedidos. As menores taxas aparecem em estados do Norte (`AM` 2,76%, `RO` 2,88%, `AP` 2,99%), o que contraria a expectativa de que a distância sempre aumenta o atraso. Todos esses estados têm poucos pedidos (menos de 250), e as taxas de estados pequenos oscilam muito: `RR`, por exemplo, tem 12,20%, mas são só 5 atrasos em 41 pedidos.
+
+Consulta: [`queries/02_atraso_por_estado.sql`](queries/02_atraso_por_estado.sql)
+
+
 ## Próximos passos
 
 - [x] Importar e validar as 9 tabelas
