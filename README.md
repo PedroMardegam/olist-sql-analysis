@@ -129,6 +129,17 @@ Isso mostra que pedidos atrasados têm nota menor, mas não prova que o atraso �
 Consulta: [`queries/03_atraso_vs_avaliacao.sql`](queries/03_atraso_vs_avaliacao.sql)
 
 
+### 4. Quais vendedores concentram a maior parte das vendas?
+
+Usei a mesma base da pergunta 1 (pedidos `delivered`, só o valor dos produtos, R$ 13,2 milhões). Dos 3.095 vendedores cadastrados, 2.970 venderam em pedidos entregues. O dataset é anonimizado, então os vendedores aparecem só como código.
+
+A receita é concentrada em um grupo, e não em um nome: 127 vendedores (4,3%) respondem por metade da receita, 533 (17,9%) por 80% e 889 (29,9%) por 90%, um padrão próximo da regra 80/20. O maior vendedor responde por apenas 1,72% da receita e os 10 maiores por 13,3%, então nenhum vendedor isolado sustenta o negócio.
+
+O topo mistura estratégias diferentes: o 1º vendeu 1.148 itens a cerca de R$ 198 cada, e o 2º vendeu só 400 itens a cerca de R$ 545, com receita parecida. Os vendedores com poucas vendas podem ter entrado no marketplace no fim do período, então não necessariamente são pequenos.
+
+Consulta: [`queries/04_ranking_vendedores.sql`](queries/04_ranking_vendedores.sql)
+
+
 ## Próximos passos
 
 - [x] Importar e validar as 9 tabelas
